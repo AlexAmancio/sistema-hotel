@@ -3,9 +3,13 @@ package com.example.sistemahotel.controllers;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -67,6 +71,39 @@ class SeguridadRutasTest extends ControladorIntegracionBase {
     @WithMockUser(username = "mquispe", roles = "STAFF")
     void recepcionSiPuedeConsultarElCatalogoDeProductos() throws Exception {
         mockMvc.perform(get("/productos-consumo/")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "mquispe", roles = "STAFF")
+    void recepcionNoPuedeVerLaAuditoria() throws Exception {
+        mockMvc.perform(get("/auditoria/")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "mquispe", roles = "STAFF")
+    void recepcionNoVeAuditoriaEnElMenu() throws Exception {
+        mockMvc.perform(get("/usuarios/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(not(containsString("id=\"item-auditoria\""))));
+    }
+
+    @Test
+    @WithAnonymousUser
+    void laAuditoriaExigeInicioDeSesion() throws Exception {
+        mockMvc.perform(get("/auditoria/"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    @WithMockUser(username = "elon", roles = "ADMIN")
+    void elAdministradorPuedeVerLaAuditoria() throws Exception {
+        mockMvc.perform(get("/auditoria/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("id=\"item-usuarios\"")))
+            .andExpect(content().string(containsString("id=\"item-auditoria\"")))
+            .andExpect(content().string(matchesPattern(
+                "(?s).*id=\"item-usuarios\".*id=\"item-auditoria\".*")));
     }
 
     @Test

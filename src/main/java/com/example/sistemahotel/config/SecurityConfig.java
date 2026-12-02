@@ -50,6 +50,7 @@ public class SecurityConfig {
                 auth.requestMatchers("/carrusel-login/**").permitAll();
                 auth.requestMatchers("/login**").permitAll();
                 auth.requestMatchers("/login/**").permitAll();
+                auth.requestMatchers("/auditoria/**").hasRole("ADMIN");
                 // Cualquier cuenta autenticada puede ver la lista de usuarios,
                 // pero solo un administrador puede crear, editar o eliminar
                 // (evita que el staff se autopromueva a admin).
