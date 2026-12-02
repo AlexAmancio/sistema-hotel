@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -71,5 +74,25 @@ class AuditoriaPersistenciaTest {
             .andExpect(content().string(containsString("Eliminó Consumo #42")))
             .andExpect(content().string(containsString("cargo duplicado")))
             .andExpect(content().string(containsString("Ver detalles")));
+    }
+
+    @Test
+    @WithMockUser(username = "elon", roles = "ADMIN")
+    void elMotivoEnviadoAlEliminarQuedaEnElHistorial() throws Exception {
+        Categoria categoria = new Categoria();
+        categoria.setNombre("Auditoría motivo " + System.nanoTime());
+        categoria.setPrecio(100);
+        categorias.guardar(categoria);
+
+        mockMvc.perform(post("/categorias/eliminar/" + categoria.getId() + "/")
+                .with(csrf()).param("motivo", "Registro duplicado"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/categorias/"));
+
+        assertTrue(eventos.findAll().stream()
+            .anyMatch(e -> "ELIMINAR".equals(e.getAccion())
+                && "Categoría".equals(e.getEntidad())
+                && String.valueOf(categoria.getId()).equals(e.getEntidadId())
+                && "Registro duplicado".equals(e.getMotivo())));
     }
 }
