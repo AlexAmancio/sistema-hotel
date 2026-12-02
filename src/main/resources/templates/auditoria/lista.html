@@ -1,64 +1,85 @@
 <!DOCTYPE html>
 <html lang="es">
-<head th:replace="~{header-fragment :: headertag(title='Auditoría')}"></head>
+<head th:replace="~{header-fragment :: headertag(title='Centro de auditoría')}"></head>
 <body>
   <div th:replace="~{navegacion :: menu}"></div>
   <main class="content auditoria-page">
-    <div class="auditoria-encabezado">
-      <div>
-        <p class="auditoria-etiqueta">Administración</p>
-        <h1 class="lista-titulo">Auditoría</h1>
-        <p>Consulta quién realizó cambios en estadías, consumos, habitaciones y catálogos.</p>
+    <section class="auditoria-hero" aria-labelledby="auditoria-titulo">
+      <div class="auditoria-hero-contenido">
+        <p class="auditoria-eyebrow"><span class="auditoria-luz" aria-hidden="true"></span> ADMINISTRACIÓN · ACTIVIDAD DEL SISTEMA</p>
+        <h1 id="auditoria-titulo">Centro de auditoría</h1>
+        <p>Revisa quién cambió qué, cuándo ocurrió y cómo quedó el registro.</p>
+        <div class="auditoria-hero-acciones">
+          <a href="#actividad" class="auditoria-hero-primario">Ver movimientos <span aria-hidden="true">↓</span></a>
+          <a th:href="@{/auditoria/(accion='ELIMINAR')}" class="auditoria-hero-secundario">Revisar eliminaciones</a>
+        </div>
       </div>
-      <div class="auditoria-total"><strong th:text="${eventos.totalElements}">0</strong><span>eventos encontrados</span></div>
-    </div>
-
-    <form class="auditoria-filtros" method="get" th:action="@{/auditoria/}">
-      <label>Usuario<input type="search" name="usuario" th:value="${usuario}" placeholder="Nombre de usuario"></label>
-      <label>Acción<select name="accion">
-        <option value="">Todas</option>
-        <option th:each="opcion : ${acciones}"
-                th:value="${opcion}" th:text="${opcion}" th:selected="${accion == opcion}"></option>
-      </select></label>
-      <label>Tipo<select name="entidad">
-        <option value="">Todos</option>
-        <option th:each="opcion : ${entidades}"
-                th:value="${opcion}" th:text="${opcion}" th:selected="${entidad == opcion}"></option>
-      </select></label>
-      <label>ID del registro<input type="search" name="registro" th:value="${registro}" placeholder="Ej. 80"></label>
-      <label>Desde<input type="date" name="desde" th:value="${desde}"></label>
-      <label>Hasta<input type="date" name="hasta" th:value="${hasta}"></label>
-      <div class="auditoria-botones">
-        <button type="submit">Filtrar</button>
-        <a th:href="@{/auditoria/}">Limpiar</a>
+      <div class="auditoria-hero-ilustracion" aria-hidden="true">
+        <div class="auditoria-hero-halo"></div>
+        <div class="auditoria-hero-documento"><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="auditoria-hero-sello">✓</span>
       </div>
-    </form>
+    </section>
 
-    <div class="auditoria-lista" th:if="${!eventos.empty}">
-      <article class="auditoria-evento" th:each="evento : ${eventos.content}">
-        <div class="auditoria-evento-cabecera">
-          <div class="auditoria-evento-titulo">
-            <span class="auditoria-accion" th:classappend="${evento.accion == 'ELIMINAR' ? ' auditoria-accion-eliminar' : ''}" th:text="${evento.accion}">EDITAR</span>
-            <strong th:text="${evento.entidad + (evento.entidadId != null ? ' #' + evento.entidadId : '')}">Estadía #80</strong>
+    <section class="auditoria-resumen" aria-label="Resumen de actividad">
+      <div class="auditoria-metrica"><span class="auditoria-metrica-icono hoy" aria-hidden="true">◷</span><div><strong th:text="${movimientosHoy}">0</strong><span>Movimientos hoy</span></div></div>
+      <div class="auditoria-metrica"><span class="auditoria-metrica-icono semana" aria-hidden="true">↗</span><div><strong th:text="${movimientosSemana}">0</strong><span>Últimos 7 días</span></div></div>
+      <a class="auditoria-metrica auditoria-metrica-enlace" th:href="@{/auditoria/(accion='ELIMINAR')}"><span class="auditoria-metrica-icono eliminaciones" aria-hidden="true">×</span><div><strong th:text="${eliminacionesSemana}">0</strong><span>Eliminaciones en 7 días</span></div><span class="auditoria-metrica-flecha" aria-hidden="true">↗</span></a>
+      <div class="auditoria-metrica"><span class="auditoria-metrica-icono operadores" aria-hidden="true">◎</span><div><strong th:text="${operadoresSemana}">0</strong><span>Operadores en 7 días</span></div></div>
+    </section>
+
+    <section id="actividad" class="auditoria-actividad" aria-labelledby="auditoria-actividad-titulo">
+      <div class="auditoria-seccion-cabecera"><div><p class="auditoria-eyebrow">SEGUIMIENTO</p><h2 id="auditoria-actividad-titulo">Actividad reciente</h2></div><span class="auditoria-resultados"><strong th:text="${eventos.totalElements}">0</strong> resultados</span></div>
+      <nav class="auditoria-accesos" aria-label="Filtrar por acción">
+        <a th:href="@{/auditoria/(buscar=${buscar},usuario=${usuario},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}" th:classappend="${accion == null ? ' activo' : ''}" th:attr="aria-current=${accion == null ? 'page' : null}">Todo</a>
+        <a th:href="@{/auditoria/(accion='ELIMINAR',buscar=${buscar},usuario=${usuario},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}" th:classappend="${accion == 'ELIMINAR' ? ' activo peligro' : ''}" th:attr="aria-current=${accion == 'ELIMINAR' ? 'page' : null}">Eliminaciones</a>
+        <a th:href="@{/auditoria/(accion='EDITAR',buscar=${buscar},usuario=${usuario},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}" th:classappend="${accion == 'EDITAR' ? ' activo' : ''}" th:attr="aria-current=${accion == 'EDITAR' ? 'page' : null}">Ediciones</a>
+        <a th:href="@{/auditoria/(accion='CHECKOUT',buscar=${buscar},usuario=${usuario},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}" th:classappend="${accion == 'CHECKOUT' ? ' activo' : ''}" th:attr="aria-current=${accion == 'CHECKOUT' ? 'page' : null}">Check-out</a>
+      </nav>
+
+      <form class="auditoria-filtros" method="get" th:action="@{/auditoria/}">
+        <div class="auditoria-busqueda"><label for="auditoria-buscar">Buscar movimientos</label><div class="auditoria-busqueda-fila"><div class="auditoria-busqueda-campo"><span aria-hidden="true">⌕</span><input id="auditoria-buscar" type="search" name="buscar" th:value="${buscar}" placeholder="Usuario, registro, monto o motivo"></div><button type="submit">Buscar</button></div></div>
+        <details class="auditoria-filtros-avanzados" th:attr="open=${abrirFiltros ? 'open' : null}">
+          <summary>Más filtros <span aria-hidden="true">⌄</span></summary>
+          <div class="auditoria-filtros-grid">
+            <label>Usuario<input type="search" name="usuario" th:value="${usuario}" placeholder="Nombre de usuario"></label>
+            <label>Acción<select name="accion"><option value="">Todas</option><option th:each="opcion : ${acciones}" th:value="${opcion}" th:text="${opcion}" th:selected="${accion == opcion}"></option></select></label>
+            <label>Tipo de registro<select name="entidad"><option value="">Todos</option><option th:each="opcion : ${entidades}" th:value="${opcion}" th:text="${opcion}" th:selected="${entidad == opcion}"></option></select></label>
+            <label>ID del registro<input type="search" name="registro" th:value="${registro}" placeholder="Ej. 80"></label>
+            <label>Desde<input type="date" name="desde" th:value="${desde}"></label>
+            <label>Hasta<input type="date" name="hasta" th:value="${hasta}"></label>
           </div>
-          <time th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm:ss')}">01/12/2026 10:00</time>
-        </div>
-        <p class="auditoria-actor"><strong th:text="${evento.usuario}">usuario</strong>
-          <span th:if="${evento.ip != null}" th:text="${' · IP ' + evento.ip}"></span></p>
-        <div class="auditoria-cambios" th:if="${evento.antes != null || evento.despues != null}">
-          <div th:if="${evento.antes != null}"><small>Antes</small><p th:text="${evento.antes}"></p></div>
-          <div th:if="${evento.despues != null}"><small>Después</small><p th:text="${evento.despues}"></p></div>
-        </div>
-        <p class="auditoria-motivo" th:if="${evento.motivo != null}" th:text="${'Motivo: ' + evento.motivo}"></p>
-      </article>
-    </div>
-    <div class="auditoria-vacia" th:if="${eventos.empty}">No hay acciones que coincidan con los filtros.</div>
+          <div class="auditoria-filtros-pie"><button type="submit">Aplicar filtros</button><a th:href="@{/auditoria/}">Limpiar filtros</a></div>
+        </details>
+      </form>
 
-    <nav class="auditoria-paginacion" aria-label="Páginas de auditoría" th:if="${eventos.totalPages > 1}">
-      <a th:if="${eventos.hasPrevious()}" th:href="@{/auditoria/(page=${eventos.number - 1},usuario=${usuario},accion=${accion},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}">Anterior</a>
-      <span th:text="${'Página ' + (eventos.number + 1) + ' de ' + eventos.totalPages}"></span>
-      <a th:if="${eventos.hasNext()}" th:href="@{/auditoria/(page=${eventos.number + 1},usuario=${usuario},accion=${accion},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}">Siguiente</a>
-    </nav>
+      <div class="auditoria-timeline" th:if="${!eventos.empty}">
+        <section class="auditoria-dia" th:each="dia : ${movimientosPorDia}">
+          <h3 class="auditoria-dia-etiqueta" th:text="${dia.key.equals(hoy) ? 'Hoy' : (dia.key.equals(ayer) ? 'Ayer' : #temporals.format(dia.key, 'dd MMM yyyy'))}">Hoy</h3>
+          <ol class="auditoria-eventos">
+            <li class="auditoria-evento" th:each="evento : ${dia.value}" th:classappend="${' accion-' + #strings.toLowerCase(evento.accion)}">
+              <span class="auditoria-evento-marca" aria-hidden="true"><span th:text="${evento.accion == 'ELIMINAR' ? '×' : (evento.accion == 'EDITAR' ? '✎' : (evento.accion == 'CHECKOUT' ? '✓' : '+'))}">+</span></span>
+              <div class="auditoria-evento-contenido">
+                <div class="auditoria-evento-superior"><span class="auditoria-accion" th:text="${evento.accion}">EDITAR</span><time th:datetime="${evento.fecha}" th:text="${#temporals.format(evento.fecha, 'HH:mm')}">10:30</time></div>
+                <h4 th:text="${(accionesVisibles[evento.accion] ?: evento.accion) + ' ' + evento.entidad + (evento.entidadId != null ? ' #' + evento.entidadId : '')}">Editó Estadía #80</h4>
+                <p class="auditoria-evento-actor"><span class="auditoria-avatar" th:text="${#strings.toUpperCase(#strings.substring(evento.usuario, 0, 1))}">A</span><strong th:text="${evento.usuario}">usuario</strong><span aria-hidden="true">·</span><span th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">02/12/2026 10:30</span></p>
+                <p class="auditoria-evento-motivo" th:if="${evento.motivo != null}"><strong>Motivo:</strong> <span th:text="${evento.motivo}"></span></p>
+                <details class="auditoria-detalle"><summary>Ver detalles <span aria-hidden="true">⌄</span></summary><div class="auditoria-detalle-contenido">
+                  <div class="auditoria-cambios" th:if="${evento.antes != null || evento.despues != null}"><div th:if="${evento.antes != null}"><small>ANTES</small><p th:text="${evento.antes}"></p></div><div th:if="${evento.despues != null}"><small>DESPUÉS</small><p th:text="${evento.despues}"></p></div></div>
+                  <dl class="auditoria-datos"><div><dt>ID del evento</dt><dd th:text="${'#' + evento.id}"></dd></div><div><dt>Dirección IP</dt><dd th:text="${evento.ip != null ? evento.ip : 'No disponible'}"></dd></div></dl>
+                </div></details>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="auditoria-vacia" th:if="${eventos.empty and totalHistorico == 0}"><div class="auditoria-vacia-icono" aria-hidden="true">◷</div><h3>La actividad aparecerá aquí</h3><p>Cuando alguien cree, modifique o elimine información del hotel, podrás ver quién lo hizo y cuándo.</p><div class="auditoria-ejemplo" aria-label="Ejemplo de un movimiento de auditoría"><span class="auditoria-ejemplo-etiqueta">EJEMPLO VISUAL · NO ES UN REGISTRO REAL</span><strong>Eliminó Consumo #42</strong><span>Usuario · 10:30 · Motivo: cargo duplicado</span></div></div>
+      <div class="auditoria-vacia" th:if="${eventos.empty and totalHistorico > 0}"><div class="auditoria-vacia-icono" aria-hidden="true">⌕</div><h3>No hay movimientos con estos filtros</h3><p>Prueba con otra fecha, usuario o acción para encontrar el registro.</p><a th:href="@{/auditoria/}" class="auditoria-limpiar-vacio">Ver toda la actividad</a></div>
+
+      <nav class="auditoria-paginacion" aria-label="Páginas de auditoría" th:if="${eventos.totalPages > 1}"><a th:if="${eventos.hasPrevious()}" th:href="@{/auditoria/(page=${eventos.number - 1},buscar=${buscar},usuario=${usuario},accion=${accion},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}">← Anterior</a><span th:text="${'Página ' + (eventos.number + 1) + ' de ' + eventos.totalPages}"></span><a th:if="${eventos.hasNext()}" th:href="@{/auditoria/(page=${eventos.number + 1},buscar=${buscar},usuario=${usuario},accion=${accion},entidad=${entidad},registro=${registro},desde=${desde},hasta=${hasta})}">Siguiente →</a></nav>
+    </section>
   </main>
+  <script th:src="@{/js/script.js}"></script>
 </body>
 </html>
