@@ -2816,3 +2816,47 @@ table {
     color: var(--color-plomo-oscuro);
     line-height: 1.5;
 }
+/* Auditoría */
+.confirm-modal-motivo { color: var(--text-color); display: grid; font-size: .9rem; gap: 8px; margin-top: 14px; }
+.confirm-modal-motivo.hidden { display: none; }
+.confirm-modal-motivo textarea { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 9px; color: var(--text-color); font: inherit; padding: 10px 12px; resize: vertical; width: 100%; }
+.confirm-modal-motivo textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.auditoria-page { max-width: 1250px; }
+.auditoria-encabezado { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.auditoria-encabezado .lista-titulo { margin: 4px 0 8px; }
+.auditoria-encabezado p { margin: 0; color: var(--color-plomo-oscuro); }
+.auditoria-etiqueta { color: var(--primary-dark) !important; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.auditoria-total { background: var(--primary-light); border-radius: 14px; color: var(--primary-dark); display: flex; flex-direction: column; padding: 14px 20px; min-width: 150px; }
+.auditoria-total strong { font-size: 1.8rem; line-height: 1.1; }
+.auditoria-total span { font-size: .82rem; }
+.auditoria-filtros { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px; padding: 20px; }
+.auditoria-filtros label { color: var(--text-color); display: grid; font-size: .84rem; font-weight: 600; gap: 7px; min-width: 0; }
+.auditoria-filtros input, .auditoria-filtros select { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 9px; color: var(--text-color); font: inherit; min-width: 0; padding: 10px 12px; width: 100%; }
+.auditoria-filtros :is(input, select, button, a):focus-visible, .auditoria-paginacion a:focus-visible { outline: 3px solid #51c99b; outline-offset: 2px; }
+.auditoria-botones { align-items: end; display: flex; gap: 14px; }
+.auditoria-botones button { background: var(--primary); border: 0; border-radius: 9px; color: var(--primary-contrast); cursor: pointer; font: inherit; font-weight: 700; padding: 11px 20px; }
+.auditoria-botones a { color: var(--primary-dark); padding: 10px 0; text-decoration: underline; }
+.auditoria-lista { display: grid; gap: 12px; }
+.auditoria-evento, .auditoria-vacia { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 20px; }
+.auditoria-evento-cabecera, .auditoria-evento-titulo { align-items: center; display: flex; gap: 12px; }
+.auditoria-evento-cabecera { justify-content: space-between; }
+.auditoria-evento-cabecera time { color: var(--color-plomo-oscuro); font-size: .86rem; white-space: nowrap; }
+.auditoria-accion { background: var(--primary-light); border-radius: 99px; color: var(--primary-dark); font-size: .74rem; font-weight: 800; letter-spacing: .04em; padding: 5px 9px; }
+.auditoria-accion-eliminar { background: color-mix(in srgb, var(--color-rojo) 14%, var(--bg-surface)); color: var(--color-rojo); }
+.auditoria-actor { color: var(--color-plomo-oscuro); font-size: .87rem; margin: 9px 0 0; }
+.auditoria-actor strong { color: var(--text-color); }
+.auditoria-cambios { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+.auditoria-cambios > div { background: var(--bg-input); border-radius: 9px; min-width: 0; padding: 10px 12px; }
+.auditoria-cambios small { color: var(--color-plomo-oscuro); display: block; font-weight: 700; margin-bottom: 4px; }
+.auditoria-cambios p { line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.auditoria-motivo { color: var(--color-plomo-oscuro); margin: 12px 0 0; }
+.auditoria-paginacion { align-items: center; display: flex; gap: 18px; justify-content: center; margin: 22px 0; }
+.auditoria-paginacion a { color: var(--primary-dark); font-weight: 700; }
+@media (max-width: 760px) {
+  .auditoria-encabezado { align-items: start; flex-direction: column; }
+  .auditoria-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auditoria-evento-cabecera { align-items: start; flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .auditoria-filtros, .auditoria-cambios { grid-template-columns: 1fr; }
+}

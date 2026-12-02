@@ -70,6 +70,27 @@ class SeguridadRutasTest extends ControladorIntegracionBase {
     }
 
     @Test
+    @WithMockUser(username = "mquispe", roles = "STAFF")
+    void recepcionNoPuedeVerLaAuditoria() throws Exception {
+        mockMvc.perform(get("/auditoria/")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void laAuditoriaExigeInicioDeSesion() throws Exception {
+        mockMvc.perform(get("/auditoria/"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    @WithMockUser(username = "elon", roles = "ADMIN")
+    void elAdministradorPuedeVerLaAuditoria() throws Exception {
+        mockMvc.perform(get("/auditoria/"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
     @WithMockUser(username = "elon", roles = "ADMIN")
     void elAdministradorPuedeAbrirElFormularioDeNuevoUsuario() throws Exception {
         mockMvc.perform(get("/usuarios/nuevo/")).andExpect(status().isOk());

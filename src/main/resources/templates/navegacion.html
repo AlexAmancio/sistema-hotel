@@ -22,6 +22,16 @@
     <input type="search" name="q" aria-label="Buscar cliente, DNI o habitación" placeholder="Buscar cliente, DNI o habitación...">
   </form>
   <ul class="items">
+    <li class="item-menu" th:if="${usuarioActualEsAdmin}">
+      <a th:href="@{/auditoria/}" class="a-general">
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5h10M7 13h10M7 17h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Auditoría</span>
+        </div>
+      </a>
+    </li>
     <li class="item-menu" id="item-reportes">
       <a th:href="@{/reportes/}" class="a-general">
         <div>
