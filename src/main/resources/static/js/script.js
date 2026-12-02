@@ -22,6 +22,9 @@ document.addEventListener("DOMContentLoaded", function() {
         case "reportes":
             elemento = document.getElementById("item-reportes");
             break;
+        case "auditoria":
+            elemento = document.getElementById("item-auditoria");
+            break;
         case "categorias":
             elemento = document.getElementById("item-categorias");
             break;
