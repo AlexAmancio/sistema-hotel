@@ -102,6 +102,13 @@ public class ConsumoController {
                 "Esta estadía ya no está activa — no se pueden quitar consumos de su historial.");
             return "redirect:/consumos/" + registroId + "/";
         }
+        boolean perteneceAlRegistro = consumoService.listarPorRegistro(registroId).stream()
+            .anyMatch(consumo -> consumo.getId() == consumoId);
+        if (!perteneceAlRegistro) {
+            redirectAttributes.addFlashAttribute("error",
+                "Este consumo no pertenece a la estadía seleccionada.");
+            return "redirect:/consumos/" + registroId + "/";
+        }
         consumoService.eliminar(consumoId);
         return "redirect:/consumos/" + registroId + "/";
     }

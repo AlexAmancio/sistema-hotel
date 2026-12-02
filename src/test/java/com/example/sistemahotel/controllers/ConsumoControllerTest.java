@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,7 @@ import com.example.sistemahotel.interfaces.IConsumoService;
 import com.example.sistemahotel.interfaces.IProductoConsumoService;
 import com.example.sistemahotel.interfaces.IRegistroService;
 import com.example.sistemahotel.modelos.EstadoRegistro;
+import com.example.sistemahotel.modelos.Consumo;
 import com.example.sistemahotel.modelos.Registro;
 
 // Cubre el bug real encontrado en produccion: el endpoint aceptaba un monto
@@ -142,6 +144,9 @@ class ConsumoControllerTest {
         registro.setId(6);
         registro.setEstado(EstadoRegistro.ACTIVA);
         when(registroService.consultarId(6)).thenReturn(Optional.of(registro));
+        Consumo consumo = new Consumo();
+        consumo.setId(14);
+        when(consumoService.listarPorRegistro(6)).thenReturn(List.of(consumo));
 
         mockMvc.perform(post("/consumos/eliminar/6/14/")
                 .with(csrf()))
@@ -149,6 +154,24 @@ class ConsumoControllerTest {
             .andExpect(redirectedUrl("/consumos/6/"));
 
         verify(consumoService).eliminar(14);
+    }
+
+    @Test
+    void rechazaEliminarUnConsumoDeOtraEstadia() throws Exception {
+        Registro registro = new Registro();
+        registro.setId(6);
+        registro.setEstado(EstadoRegistro.ACTIVA);
+        when(registroService.consultarId(6)).thenReturn(Optional.of(registro));
+        Consumo propio = new Consumo();
+        propio.setId(15);
+        when(consumoService.listarPorRegistro(6)).thenReturn(List.of(propio));
+
+        mockMvc.perform(post("/consumos/eliminar/6/14/").with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/consumos/6/"))
+            .andExpect(flash().attribute("error", "Este consumo no pertenece a la estadía seleccionada."));
+
+        verify(consumoService, never()).eliminar(anyInt());
     }
 
     // Mismo bug que en agregar(), pero para eliminar: el botón se ocultaba en
