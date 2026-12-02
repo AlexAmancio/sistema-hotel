@@ -630,6 +630,9 @@ table {
 .table-item-vencido:hover {
     background-color: color-mix(in srgb, var(--color-rojo) 8%, var(--color-plomo-seleccion));
 }
+.table-registros .table-item-vencido > td:first-child {
+    padding-left: 18px;
+}
 .col-estadia div:first-child {
     font-size: 12px;
     color: var(--color-plomo-oscuro);
