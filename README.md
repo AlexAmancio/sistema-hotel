@@ -265,7 +265,5 @@ un resumen de pasadas/falladas en cada ejecución.
 | Alex Valencia Amancio | Director de Proyecto |
 | Ariana Milagros Bayona Abad | Integrante del equipo |
 | Jaime David Becerra Llamo | Integrante del equipo |
-| Jerson Budchin Burga Espinoza | Integrante del equipo |
 | Tania Medali Cadillo Pipa | Integrante del equipo |
 | Adrian Anderson Castro Cuba Angeles | Integrante del equipo |
-| Jose Sair Flavio Herrera Canchari | Integrante del equipo |
